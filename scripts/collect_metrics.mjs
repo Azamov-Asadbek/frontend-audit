@@ -30,7 +30,21 @@ const files = [];
 })(root);
 
 const readF = (f) => { try { return fs.readFileSync(path.join(root, f), "utf8"); } catch { return ""; } };
-const readJson = (f) => { try { return JSON.parse(readF(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/gm, "$1").replace(/,(\s*[}\]])/g, "$1")); } catch { return null; } };
+// String-aware JSONC → JSON: drops // and /* */ comments and trailing commas,
+// never touching text inside strings (e.g. "@/*" or "**/*.ts" in tsconfig paths).
+function parseJsonc(src) {
+  let out = "", i = 0, inStr = false;
+  while (i < src.length) {
+    const c = src[i], n = src[i + 1];
+    if (inStr) { out += c; if (c === "\\") { out += n ?? ""; i += 2; continue; } if (c === '"') inStr = false; i++; continue; }
+    if (c === '"') { inStr = true; out += c; i++; continue; }
+    if (c === "/" && n === "/") { while (i < src.length && src[i] !== "\n") i++; continue; }
+    if (c === "/" && n === "*") { i += 2; while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) i++; i += 2; continue; }
+    out += c; i++;
+  }
+  return JSON.parse(out.replace(/,(\s*[}\]])/g, "$1"));
+}
+const readJson = (f) => { try { return parseJsonc(readF(f)); } catch { return null; } };
 const exists = (f) => fs.existsSync(path.join(root, f));
 const firstExisting = (...fs_) => fs_.find(exists) || null;
 
@@ -133,7 +147,7 @@ for (const f of prodFiles) {
       classNameMap.get(cls).push(`${f}:${lineOf(src, m.index)}`);
     }
     for (const m of src.matchAll(/>\s*([A-Za-zÀ-ɏЀ-ӿ][^<>{}\n]{2,}?[a-zA-ZЀ-ӿ.!?:])\s*</g)) {
-      if (m[1].trim().split(/\s+/).length >= 2) { jsxTextNodes++; ev(M.i18n, "hardcodedJsxText", f, lineOf(src, m.index), m[1]); }
+      if (m[1].trim().split(/\s+/).length >= 2 && !/[=();&|?`]|=>|\b(return|if|const|await)\b/.test(m[1])) { jsxTextNodes++; ev(M.i18n, "hardcodedJsxText", f, lineOf(src, m.index), m[1]); }
     }
     scan(M.react, "keyIndex", /key=\{\s*(?:i|idx|index)\s*\}/g);
     scan(M.react, "imgTag", /<img\b/g);
