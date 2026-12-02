@@ -6,7 +6,7 @@ metadata:
   author: Asadbek Azamov
   website: https://asadbekazamov.uz
   github: https://github.com/Azamov-Asadbek
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Frontend Audit
@@ -47,7 +47,8 @@ Create a task list with these steps so progress is visible.
 ```bash
 node "$SKILL_DIR/scripts/preflight.mjs" "$REPO" --json > "$OUT/preflight.json"
 ```
-- `verdict: danger` (malicious agent hooks, `runOn: folderOpen` tasks, executable scripts in `.claude/` or `.vscode/`, suspicious lifecycle scripts, committed `.env`/keys): **STOP.** Do not install, build or run anything. Write a short INCIDENT report (what, where, why dangerous, "rotate credentials and inspect machine") to chat and `AUDIT.md`. Security = 0, Project ≤ 2.
+- `verdict: danger` (hooks or config-dir scripts with network/credential/obfuscation signals, known worm file names, `runOn: folderOpen` tasks, suspicious lifecycle scripts, committed `.env`/keys): read every flagged file first — the preflight is a heuristic. If the signal is real, **STOP.** Do not install, build or run anything. Write a short INCIDENT report (what, where, why dangerous, "rotate credentials and inspect machine") to chat and `AUDIT.md`. Security = 0, Project ≤ 2.
+- If, after reading, a flagged item is plainly a project workflow script (no network, no credential reads, no obfuscation), say so in one line of the report and continue.
 - `review`: continue, and list the items under Security.
 
 ### Step 2 — Consent (mandatory, one prompt, before any install)
@@ -69,6 +70,8 @@ npx -y jscpd@latest . --silent --min-tokens 60 --reporters json --output "$OUT/j
 npx -y react-doctor@latest . --yes --verbose > "$OUT/react-doctor.txt" 2>&1
 ```
 `--nextjs-plugin` only for Next apps. A tool that fails is "not measured". Do not retry in a loop.
+On large repos (> 50k LOC) give React Doctor up to 10 minutes; if the shell cannot hold it that long, mark it "not measured".
+Do not run knip, ESLint or other tools that load project config files in static-only mode: loading `*.config.ts` executes project code.
 
 ### Step 4 — Runtime (only if runtime consent was given)
 1. Install with `preflight.json → info.installCommand` (scripts disabled). If the build later needs a native package (sharp, prisma, esbuild), rebuild only that package (`npm rebuild <pkg>` / `pnpm rebuild <pkg>`) and note it.
