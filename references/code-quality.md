@@ -42,12 +42,13 @@ Flag when the same UI or value is re-implemented instead of reused:
 ## 3. Performance & Bundle (weight 10)
 - Next build log: per-route **First Load JS** (when printed). `bundle_stats.mjs`: largest chunks, chunks > 100 kB gzip.
 - Heavy deps (`perf.heavyDeps`): moment, full lodash, aws-sdk v2, icon barrels, chart/editor/3D libs loaded eagerly → `next/dynamic`/`React.lazy` or lighter alternatives.
-- `'use client'` sprawl: `react.clientComponentPct` > 60% in App Router → High; `'use client'` at layout/page level pulling whole trees client-side.
+- `'use client'` sprawl: `react.clientComponentPct` > 60% in App Router → High if pages/layouts are client, otherwise Medium; `'use client'` at layout/page level pulling whole trees client-side is the real problem.
 - Data fetching: `fetchInUseEffect` in App Router apps (should be Server Components / TanStack Query / SWR); request waterfalls (sequential `await` that could be `Promise.all`); missing `Suspense`/`loading.tsx` on slow routes.
 - Images: `<img>` in Next apps instead of `next/image`, oversized/legacy formats in `public/` (`perf.heavyPublicAssets`), missing `sizes`/`priority` on LCP image.
 - Fonts: many font files in `public/` instead of `next/font`; layout shift.
 - Re-renders & memoization: if **React Compiler** is on, manual `useMemo/useCallback/memo` is mostly noise. Without it, look for expensive work in render, context providers with object literals (`value={{...}}`), `key={index}` on dynamic lists, `react-perf` lint hits. Memo everywhere "just in case" is also a smell (Low).
 - `react(set-state-in-effect)` / effect chains → "you might not need an effect".
+- Known lint false positives — verify before counting: `react(no-unstable-nested-components)` on render-prop functions such as a table column's `cell: (row) => <X/>`; `react-perf/*` on server components or one-off renders; `jsx-a11y(prefer-tag-over-role)` for `role="group"` on composite form fields.
 - Lighthouse (if run): Performance score, LCP, CLS, TBT.
 
 ## 4. Logic, State & Error Handling (weight 5)

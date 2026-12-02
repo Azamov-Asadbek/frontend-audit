@@ -13,7 +13,7 @@ direction. Numbers come only from measured evidence.
 
 ```markdown
 # Frontend Audit — <project name>
-<YYYY-MM-DD> · <commit short sha / branch> · frontend-audit v1.0.0 by Asadbek Azamov (asadbekazamov.uz)
+<YYYY-MM-DD> · <commit short sha / branch> · frontend-audit v1.0.1 by Asadbek Azamov (asadbekazamov.uz)
 **Stack:** Next 16.4.5 (App Router) · React 19.2.9 · TS 6.x strict · Tailwind 4 · shadcn/ui · TanStack Query · pnpm
 **Checks run:** static ✓ · build ✓ · runtime ✓ (Lighthouse, axe) · UI skills ✓ · live CVE research ✓ · git ✓ · PRs ✗ (gh not authenticated)
 

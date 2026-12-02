@@ -60,7 +60,7 @@ Plus separate **Process** scores: **Commit Quality**, **PR & Review Quality**.
 | Server Action or route handler mutating data with **no** auth/authorization check (and not intentionally public) | Security ≤ 4 |
 | Next.js line is end-of-life (no security patches) | Security ≤ 5, Dependencies ≤ 4 |
 | Production build fails | Project ≤ 5 (Code Score unaffected) |
-| `typescript.ignoreBuildErrors: true` or `tsc` has errors | Types & Lint ≤ 5 |
+| `tsc` has errors, or `typescript.ignoreBuildErrors: true` with **no** other type gate before deploy | Types & Lint ≤ 5 (if `tsc` provably runs in CI/Docker before the build, `ignoreBuildErrors` is only a Low finding — say so) |
 | `strict` off (explicitly false, or unset on TS < 6) | Types & Lint ≤ 6 |
 | No tests at all | Testing ≤ 1 |
 | Tests exist but CI never runs them | Testing ≤ 6 |
@@ -101,7 +101,7 @@ Missing `noUncheckedIndexedAccess` = Low. oxlint `correctness` errors: 0 → no 
 Per-route First Load JS (Next build log): ≤ 130 kB → 10 · ≤ 180 → 8.5 · ≤ 250 → 7 · ≤ 350 → 5 · > 350 → 3.
 If only total chunk size is available, judge the largest initial chunk: ≤ 70 kB → 10 · ≤ 120 → 8 · ≤ 200 → 6 · > 200 → 4.
 Lighthouse Performance (mobile): use `score/10` as an anchor when measured.
-`use client` in > 60% of components in an App Router app = High (server components benefit lost).
+`use client` in > 60% of components in an App Router app: High when pages/layouts themselves are client; Medium when pages and layouts stay server and the client boundaries sit in leaf components.
 
 ### Accessibility
 Lighthouse a11y score/10 as anchor when measured; otherwise jsx-a11y error density + manual sample.
