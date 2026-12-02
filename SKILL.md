@@ -33,9 +33,10 @@ stack, say it is out of scope and stop.
 
 ## Workflow
 
-Set once:
+Set once. If `scripts/` or `references/` are missing next to this file (for example when only SKILL.md was installed), fetch the full skill first:
+`git clone --depth 1 https://github.com/Azamov-Asadbek/frontend-audit "${TMPDIR:-/tmp}/frontend-audit-skill"` and use that folder as `SKILL_DIR`.
 ```bash
-SKILL_DIR="<directory containing this SKILL.md>"
+SKILL_DIR="<directory containing this SKILL.md, or the clone above>"
 REPO="<absolute path of the repo being audited>"
 OUT="${TMPDIR:-/tmp}/frontend-audit/$(basename "$REPO")-$(date +%Y%m%d-%H%M)"; mkdir -p "$OUT"
 ```
